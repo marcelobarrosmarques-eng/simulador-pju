@@ -1,6 +1,6 @@
 # Simulador salarial do PJU
 
-Simulador da remuneração na ativa e do provento de aposentadoria dos servidores do Poder Judiciário da União, com tabelas de 2026 a 2028.
+Simulador da remuneração na ativa e do provento de aposentadoria dos servidores do Poder Judiciário da União, com cargo efetivo ou somente em comissão, com tabelas de 2026 a 2028.
 
 > **Este simulador não substitui os cálculos oficiais do órgão pagador.** Os resultados são estimativas. A página não é oficial nem tem vínculo com órgão público.
 
@@ -70,11 +70,12 @@ Trechos que mudam com a legislação:
 | Vencimentos, CJ e FC | `const TAB` (A: analista; T: técnico; X: auxiliar) |
 | Vigências exibidas | `const COL` |
 | Faixas e deduções do PSS | `const FX` |
+| Faixas e deduções do INSS | `function inss` |
 | Teto do RGPS | `RGPS=8475.55` |
 | Tabela do IR, desconto simplificado e redução | `function ir` |
-| Dedução por dependente no IR | `189.59`, nas funções `ativo` e `apos` |
-| Parcela isenta a partir dos 65 anos | `1903.98`, na função `apos` |
-| Salário mínimo, piso do provento | `1621`, na função `apos` |
+| Dedução por dependente no IR | `189.59`, nas funções `ativo`, `ativoC`, `apos` e `aposC` |
+| Parcela isenta a partir dos 65 anos | `1903.98`, nas funções `apos` e `aposC` |
+| Salário mínimo, piso do provento | `1621`, nas funções `apos` e `aposC` |
 | Auxílio-alimentação e teto constitucional iniciais | `const DEF`, campos `alim` e `teto` |
 | Situação do Veto nº 45/2025 | Seção "Base legal e limites" e aviso que começa com "Esta coluna depende" |
 | Data de conferência dos parâmetros | Rodapé |
@@ -101,10 +102,11 @@ Os dados digitados são processados e guardados apenas no navegador do visitante
 ## Base legal
 
 - Lei nº 11.416/2006
+- Lei nº 8.647/1993 e art. 40, § 13, da Constituição (somente cargo em comissão)
 - Lei nº 15.292/2025
 - Lei nº 15.293/2025 e Veto nº 45/2025, rejeitado pelo Congresso Nacional em 17/12/2026
 - Emenda Constitucional nº 103/2019
 - Lei nº 15.270/2025
 - Portaria Interministerial MPS/MF nº 13/2026
 
-Parâmetros conferidos em 19/12/2026.
+Parâmetros conferidos em 20/12/2026.
