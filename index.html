@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador salarial do PJU</title>
+<meta name="description" content="Simulador não oficial da remuneração e da aposentadoria dos servidores do Poder Judiciário da União. Não substitui os cálculos oficiais do órgão pagador.">
+<meta name="author" content="Marcelo Barros Marques">
+<meta name="claude:search" content="Simulador não oficial da remuneração dos servidores do Poder Judiciário da União, em português. A pessoa informa cargo, padrão, CJ ou FC, adicional de qualificação e tempo de contribuição e compara o líquido na ativa com o provento de aposentadoria, de 2026 a 2028. Visual azul-marinho e dourado, com formulário, demonstrativo, barras e memória de cálculo. Também: calculadora do PCS do Judiciário.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&family=Carlito:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1730);--ink:light-dark(#14213d,#edf1f8);--mut:light-dark(#4d5a75,#b3bfd6);--line:light-dark(#cdd4e1,#34435f);--soft:light-dark(#f1f3f8,#152344);--navy:#14274E;--gold:#C9A227;--link:light-dark(#1d4699,#a9c4ff);--bad:light-dark(#a3261b,#ffaaa0);--ok:light-dark(#1c6b3a,#8fdcaa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Calibri,Carlito,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cambria,Caladea,Georgia,serif;line-height:1.12;margin:0;text-wrap:balance}h2{font-size:30px}h3{font-size:20px}
+.band{padding:40px max(4vw,16px)}.in{max-width:1240px;margin:auto}a{color:var(--link)}p{max-width:70ch}
+.scroll{overflow-x:auto}small,.mut{color:var(--mut);font-size:15px}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button,input,select{font:inherit;font-size:16px;color:inherit;min-height:44px;border-radius:6px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--navy);color:#fff;padding-block:30px}.top h1{font-size:clamp(32px,4.6vw,48px)}.top p{margin:8px 0 12px;color:#dbe3f3}
+.cred{font-style:normal;display:flex;flex-wrap:wrap;gap:2px 20px;margin-bottom:16px}.cred a{color:#fff;display:inline-block;padding:4px 0;overflow-wrap:anywhere}.top .av{background:var(--gold);color:#14213d;padding:12px 16px;border-radius:6px;margin:0 0 22px;max-width:none}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border-top:3px solid var(--gold);padding-top:16px}.big b{display:block;font:700 clamp(24px,4vw,42px)/1.1 Cambria,Caladea,Georgia,serif;font-variant-numeric:tabular-nums}.big span{color:#dbe3f3}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}.seg button{background:transparent;border:1px solid #8fa0c4;color:#fff;padding:0 16px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#14213d;font-weight:700}
+@media(max-width:560px){.big{grid-template-columns:1fr 1fr}.big div:last-child{grid-column:1/-1}}
+</style>
+<header class="band top"><div class="in"><h1>Simulador salarial do PJU</h1>
+<p>Remuneração na ativa e provento de aposentadoria dos servidores do Poder Judiciário da União. Página não oficial, sem vínculo com órgão público.</p>
+<address class="cred">Criado por <strong>Marcelo Barros Marques</strong><span><a href="mailto:marcelobarrosmarques@gmail.com">marcelobarrosmarques@gmail.com</a></span><span><a href="https://substack.com/@marcelomarques221979" target="_blank" rel="noopener">Substack: @marcelomarques221979</a></span></address>
+<p class="av" role="note"><strong>Este simulador não substitui os cálculos oficiais do órgão pagador.</strong> Os resultados são estimativas. Para valores definitivos, consulte o contracheque e a área de pessoal do seu órgão.</p>
+<div class="seg" id="datas" role="group" aria-label="Vigência da tabela"></div>
+<div class="big" aria-live="polite"><div><span>Líquido na ativa</span><b id="kA"></b></div><div><span>Líquido na aposentadoria</span><b id="kP"></b></div><div><span>Aposentadoria em relação à ativa</span><b id="kR"></b></div></div>
+</div></header>
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:start}@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:901px){.res{position:sticky;top:16px}}
+fieldset{border:0;border-top:2px solid var(--navy);margin:0 0 26px;padding:12px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}:root[data-theme=dark] fieldset{border-color:var(--gold)}
+legend{font:700 20px Cambria,Caladea,Georgia,serif;padding:0 10px 0 0}label{display:block}label>span{display:block;margin-bottom:3px}
+label select,label input:not([type=checkbox]){width:100%;border:1px solid #7d8aa5;background:var(--bg);padding:0 10px}select option{color:#14213d;background:#fff}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;line-height:1.3}.ck input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--navy)}.ck span{margin:0}.w{grid-column:1/-1}
+@media(max-width:440px){fieldset{grid-template-columns:minmax(0,1fr)}}
+.tot td{font-weight:700;background:var(--soft)}.liq td{font-weight:700;background:var(--navy);color:#fff;font-size:18px}.neg{color:var(--bad)}
+.btn{background:var(--navy);color:#fff;border:1px solid var(--gold);padding:0 16px;cursor:pointer}#avisos{padding-left:20px;margin:14px 0}#avisos li{margin-bottom:6px}
+</style>
+<main><section class="band"><div class="in two"><form id="f" onsubmit="return false">
+<p class="mut" style="margin-top:0">Os valores iniciais são um exemplo fictício. Os dados ficam só neste navegador. <button type="button" class="btn" id="reset">Restaurar exemplo</button></p>
+<fieldset><legend>Cargo</legend>
+<label><span>Cargo efetivo</span><select id="cargo"><option value="A">Analista Judiciário</option><option value="T">Técnico Judiciário</option><option value="X">Auxiliar Judiciário</option></select></label>
+<label><span>Classe e padrão</span><select id="padrao"></select></label>
+<label><span>CJ ou FC</span><select id="cj"><option value="">Nenhuma</option><option value="CJ0">CJ-4</option><option value="CJ1">CJ-3</option><option value="CJ2">CJ-2</option><option value="CJ3">CJ-1</option><option value="FC0">FC-6</option><option value="FC1">FC-5</option><option value="FC2">FC-4</option><option value="FC3">FC-3</option><option value="FC4">FC-2</option><option value="FC5">FC-1</option></select></label>
+<label><span>GAACTA (só com CJ)</span><select id="gaacta"><option value="0">Não recebe</option><option value="15">15%</option><option value="S">STF, escalonada por CJ</option><option value="22.5">STF, chefia de gabinete (22,5%)</option></select></label>
+<label><span>Gratificação específica</span><select id="grat"><option value="">Nenhuma</option><option value="GAE">GAE, oficial de justiça (35%)</option><option value="GAS">GAS, polícia judicial (35%)</option></select></label>
+<label class="ck"><input type="checkbox" id="seg"><span>CJ/FC exercida em unidade de segurança (mantém a GAS)</span></label>
+<label class="ck w"><input type="checkbox" id="cedido"><span>Sou cedido: a CJ/FC é paga por outro órgão, com IR retido à parte</span></label>
+</fieldset>
+<fieldset><legend>Adicional de qualificação</legend>
+<label><span>Mestrado ou doutorado</span><select id="strito"><option value="0">Nenhum</option><option value="3.5">Mestrado (3,5 VR)</option><option value="5">Doutorado (5 VR)</option></select></label>
+<label><span>Especializações</span><select id="esp"><option>0</option><option>1</option><option>2</option></select></label>
+<label><span>Graduação adicional *</span><select id="grad"><option>0</option><option>1</option></select></label>
+<label><span>Certificações profissionais</span><select id="cert"><option>0</option><option>1</option><option>2</option></select></label>
+<label><span>Treinamento (conjuntos de 120 h)</span><select id="trein"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+<small class="w">* Segundo curso ou, para técnico nomeado com nível médio, o primeiro.</small>
+</fieldset>
+<fieldset><legend>Vantagens e descontos</legend>
+<label><span>Anuênios (%)</span><input id="ats" inputmode="decimal"></label>
+<label><span>VPNI, quintos e décimos (R$)</span><input id="vpni" inputmode="decimal"></label>
+<label><span>Auxílio-alimentação (R$)</span><input id="alim" inputmode="decimal"></label>
+<label><span>Outras verbas isentas (R$)</span><input id="outras" inputmode="decimal"></label>
+<label><span>Dependentes para o IR</span><input id="dep" inputmode="numeric"></label>
+<label><span>Saúde, associações e outros descontos (R$)</span><input id="desc" inputmode="decimal"></label>
+<label class="ck w"><input type="checkbox" id="abono"><span>Recebo abono de permanência</span></label>
+</fieldset>
+<fieldset><legend>Previdência e aposentadoria</legend>
+<label class="w"><span>Ingresso em cargo efetivo, sem interrupção</span><select id="ing"><option value="1">Até 31/12/2003</option><option value="2">De 1º/1/2004 a 13/10/2013</option><option value="3">Desde 14/10/2013, ou migrou para o teto do RGPS</option></select></label>
+<small class="w">Informe os tempos, em anos, na data em que pretende se aposentar.</small>
+<label><span>Sexo no registro previdenciário</span><select id="sexo"><option value="M">Mulher</option><option value="H">Homem</option></select></label>
+<label><span>Idade</span><input id="idade" inputmode="decimal"></label>
+<label><span>Tempo de contribuição</span><input id="tc" inputmode="decimal"></label>
+<label><span>Tempo de contribuição em 13/11/2019</span><input id="tc19" inputmode="decimal"></label>
+<label><span>Tempo de serviço público</span><input id="sp" inputmode="decimal"></label>
+<label><span>Tempo no cargo</span><input id="tcg" inputmode="decimal"></label>
+<label class="w"><span>Média atualizada das contribuições desde 7/1994 (R$)</span><input id="media" inputmode="decimal" placeholder="Em branco: supõe 85% da remuneração permanente"></label>
+<label><span>Contribuição à Funpresp-Jud (%)</span><input id="fun" inputmode="decimal"></label>
+<label><span>Benefício especial (R$)</span><input id="be" inputmode="decimal"></label>
+<label><span>Renda mensal da Funpresp-Jud (R$)</span><input id="rf" inputmode="decimal"></label>
+<label class="ck"><input type="checkbox" id="mol"><span>Isenção de IR por moléstia grave, na aposentadoria</span></label>
+</fieldset>
+<fieldset><legend>Hipóteses de cálculo</legend>
+<label><span>Teto constitucional (R$)</span><input id="teto" inputmode="decimal"></label>
+<label><span>Correção anual das faixas do PSS e do teto do RGPS (%)</span><input id="corr" inputmode="decimal"></label>
+<label class="ck w"><input type="checkbox" id="baseal"><span>Incluir o auxílio-alimentação na base da GAACTA</span></label>
+<label class="ck w"><input type="checkbox" id="gasp"><span>Incluir a GAS na base do PSS e no provento</span></label>
+</fieldset></form>
+<div class="res"><h2 id="rt"></h2><p class="mut" id="rs"></p><table id="dem"></table><ul id="avisos"></ul></div></div></section>
+<style>
+.alt{background:var(--soft)}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:20px}@media(max-width:820px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:18px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px;line-height:1.4}.card[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}.card strong{font:700 20px Cambria,Caladea,Georgia,serif}.card em{font-style:normal;font-weight:700}.s{color:var(--ok)}.n{color:var(--bad)}.card .v{font:700 26px Cambria,Caladea,Georgia,serif;margin-top:auto}
+</style>
+<section class="band alt"><div class="in"><h2>Qual regra de aposentadoria se aplica</h2><p>Escolha uma regra para usá-la na simulação. Os requisitos consideram a vigência selecionada no topo.</p><div class="cards" id="regras"></div></div></section>
+<style>
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr);gap:4px 12px;align-items:center;margin-top:18px}.bar>b{grid-row:span 2}.bar div{display:flex;align-items:center;gap:10px;white-space:nowrap}.bar i{height:24px;display:block;flex:none}.ia{background:light-dark(#14274E,#86a3e0)}.ip{background:var(--gold)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 12px}.tabs button{border:1px solid var(--line);background:var(--bg);padding:0 16px;cursor:pointer}.tabs button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--gold)}#mem{min-width:640px}
+</style>
+<section class="band"><div class="in"><h2>Evolução do líquido até 2028</h2><div id="barras"></div>
+<div class="tabs"><button type="button" id="tA">Memória: ativa</button><button type="button" id="tP">Memória: aposentadoria</button><button type="button" id="copia">Copiar tabela</button></div><div class="scroll"><table id="mem"></table></div></div></section>
+<style>.leis{columns:2 360px;column-gap:40px;padding-left:20px}.leis li{break-inside:avoid;margin-bottom:10px}footer{background:var(--navy);color:#fff}footer p{margin:0}</style>
+<section class="band alt"><div class="in"><h2>Base legal e limites</h2><ul class="leis">
+<li><a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11416.htm">Lei nº 11.416/2006</a>: GAJ de 140%, GAE e GAS de 35%, opção pelo cargo efetivo com 65% da CJ. GAE e GAS não se acumulam com CJ/FC, salvo a GAS em unidade de segurança.</li>
+<li><a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15292.htm">Lei nº 15.292/2025</a>: adicional de qualificação em VR, equivalente a 6,5% da CJ-1. Mestrado e doutorado absorvem os títulos menores; especialização, graduação e certificação somam até 2 VR; o treinamento é acumulável.</li>
+<li><a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15293.htm">Lei nº 15.293/2025</a>: reajuste de 8% em 1º/7/2026.</li>
+<li><a href="https://www.congressonacional.leg.br/materias/vetos/-/veto/detalhe/17869/1">Veto nº 45/2025</a>: rejeitado pelo Congresso em 17/12/2026, o que restabelece os 8% de 1º/7/2027 e de 1º/7/2028. Em 19/12/2026, a promulgação ainda não havia sido localizada. Valores dos <a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/msg/vep/vep-1877-25.htm">anexos vetados</a>.</li>
+<li><a href="https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc103.htm">EC nº 103/2019</a>: regras de aposentadoria, média e alíquotas progressivas. O aposentado contribui sobre o que excede o teto do RGPS.</li>
+<li>Portaria Interministerial MPS/MF nº 13/2026: faixas do PSS e teto do RGPS de R$ 8.475,55. Sem correção informada, valem para todos os anos.</li>
+<li>IR: tabela mensal de 2026, com desconto simplificado de R$ 607,20 quando mais vantajoso e redução da Lei nº 15.270/2025. Mantida em 2027 e 2028.</li>
+<li>No provento entram vencimento, GAJ, GAE, anuênios, VPNI, pós-graduações e graduação adicional. Ficam fora CJ/FC, GAACTA, auxílios, abono, treinamento e certificações.</li>
+<li>A GAACTA é tratada como isenta de IR e PSS e aparece desde a coluna de jul/2026. Vigência, percentual e base dependem do ato de cada órgão.</li>
+<li>A natureza previdenciária da GAS é hipótese do usuário. Os títulos devem ser anteriores à inatividade.</li>
+<li>Benefício especial: sem contribuição previdenciária, com IR. A renda da Funpresp-Jud é somada ao provento para estimar o IR, embora a retenção seja separada.</li>
+<li>O teto incide sobre a soma das parcelas remuneratórias, sem GAACTA, auxílios e abono.</li>
+<li>Não calcula 13º, férias, pensão, aposentadoria por incapacidade, regras especiais nem servidor sem cargo efetivo.</li>
+</ul></div></section></main>
+<footer class="band"><div class="in"><p>Estimativa para fins informativos. Não substitui os cálculos oficiais do órgão pagador, a contagem oficial de tempo nem a análise da área de pessoal. Parâmetros conferidos em 19/12/2026.</p></div></footer>
+<script id="core">
+const TAB={"A":[[9292.14,9021.5,8758.73,8503.62,8255.95,7810.73,7583.23,7362.37,7147.92,6939.75,6565.5,6374.26,6188.61],[10035.51,9743.22,9459.43,9183.91,8916.43,8435.59,8189.89,7951.36,7719.75,7494.93,7090.74,6884.2,6683.7],[10838.35,10522.68,10216.18,9918.62,9629.74,9110.44,8845.08,8587.47,8337.33,8094.52,7658.0,7434.94,7218.39],[11705.42,11364.49,11033.48,10712.11,10400.12,9839.27,9552.69,9274.47,9004.32,8742.09,8270.64,8029.73,7795.87]],"T":[[5663.47,5498.51,5338.36,5182.88,5031.9,4760.56,4621.9,4487.29,4356.59,4229.69,4001.6,3885.06,3771.88],[6116.55,5938.39,5765.43,5597.51,5434.45,5141.4,4991.65,4846.27,4705.12,4568.07,4321.73,4195.86,4073.63],[6605.87,6413.46,6226.66,6045.31,5869.21,5552.72,5390.98,5233.98,5081.53,4933.51,4667.47,4531.53,4399.52],[7134.34,6926.54,6724.8,6528.94,6338.74,5996.93,5822.26,5652.69,5488.05,5328.19,5040.86,4894.06,4751.48]],"X":[[3354.11,3209.7,3071.48,2939.22,2812.64,2660.96,2546.38,2436.73,2331.8,2231.38,2111.05,2020.14,1933.15],[3622.44,3466.48,3317.2,3174.36,3037.65,2873.84,2750.09,2631.67,2518.34,2409.89,2279.93,2181.75,2087.8],[3912.23,3743.79,3582.57,3428.31,3280.66,3103.74,2970.1,2842.2,2719.81,2602.68,2462.33,2356.29,2254.83],[4225.21,4043.3,3869.18,3702.57,3543.12,3352.04,3207.71,3069.58,2937.4,2810.9,2659.32,2544.79,2435.21]],"CJ":[[17419.38,15430.68,13573.81,10990.74],[18812.93,16665.13,14659.71,11870.0],[20317.96,17998.35,15832.49,12819.6],[21943.4,19438.21,17099.09,13845.17]],"FC":[[3663.71,2662.06,2313.27,1644.51,1413.14,1215.34],[3956.81,2875.02,2498.33,1776.07,1526.19,1312.57],[4273.35,3105.03,2698.2,1918.16,1648.29,1417.57],[4615.22,3353.43,2914.05,2071.61,1780.15,1530.98]]};
+const COL=[['Jan/2026',2026],['Jul/2026',2026],['Jul/2027',2027],['Jul/2028',2028]];
+const r2=x=>Math.round((x+1e-9)*100)/100;
+// PSS: [limite da faixa, alíquota, parcela a deduzir (ativo), parcela a deduzir (inativo)], conforme tabela publicada para 2026
+const FX=[[1621,.075,0,0],[2902.84,.09,24.32,0],[4354.27,.12,111.40,0],[8475.55,.14,198.51,0],[14514.30,.145,240.89,1228.96],[29028.57,.165,531.18,1519.25],[56605.73,.19,1256.90,2244.97],[1e12,.22,2955.08,3943.15]],RGPS=8475.55;
+const fat=(s,i)=>(1+s.corr/100)**(COL[i][1]-2026);
+function pss(b,f,inat){const x=FX.find(z=>b<=r2(z[0]*f));return r2(Math.max(0,b*x[1]-x[inat?3:2]*f))}
+function ir(trib,ded){if(trib<=0)return 0;const b=trib-Math.max(ded,607.20);
+ const [a,d]=b<=2428.80?[0,0]:b<=2826.65?[.075,182.16]:b<=3751.05?[.15,394.16]:b<=4664.68?[.225,675.49]:[.275,908.73];
+ let t=Math.max(0,b*a-d);if(trib<=5000)t-=Math.min(t,312.89);else if(trib<=7350)t-=Math.min(t,978.62-.133145*trib);return r2(t)}
+function parc(s,i){const vb=TAB[s.cargo][i][s.padrao],vr=r2(TAB.CJ[i][3]*.065),cj=s.cj,x={};
+ x.vb=vb;x.gaj=r2(vb*1.4);x.vr=vr;
+ x.cj=!cj?0:cj[0]=='C'?r2(TAB.CJ[i][+cj[2]]*.65):TAB.FC[i][+cj[2]];
+ x.gae=s.grat=='GAE'&&s.cargo=='A'&&!cj?r2(vb*.35):0;
+ x.gas=s.grat=='GAS'&&s.cargo!='X'&&(!cj||s.seg)?r2(vb*.35):0;
+ const tit=s.strito||Math.min(2,s.esp+s.grad);x.aqp=r2(vr*tit);
+ x.aqc=s.strito?0:r2(vr*(Math.min(2,s.esp+s.grad+s.cert*.5)-tit));
+ x.tr=r2(vr*.2*s.trein);x.ats=r2(vb*s.ats/100);x.vpni=s.vpni;
+ x.perm=r2(vb+x.gaj+x.gae+(s.gasp?x.gas:0)+x.aqp+x.ats+x.vpni);return x}
+function ativo(s,i){const x=parc(s,i),f=fat(s,i),tR=r2(RGPS*f),cap=s.ing==3?Math.min(x.perm,tR):x.perm;
+ const ef=r2(x.perm+(s.gasp?0:x.gas)+x.aqc+x.tr),rem=r2(ef+x.cj),ab=r2(Math.max(0,rem-s.teto)),P=pss(cap,f);
+ const fu=s.ing==3?r2(Math.max(0,x.perm-tR)*s.fun/100):0,abo=s.abono?P:0;
+ const pc=s.gaacta=='S'?[22.5,20,17,15][+s.cj[2]]:+s.gaacta;
+ const ga=i>0&&s.cj[0]=='C'?r2((rem+(s.baseal?s.alim:0))*pc/100):0;
+ const d=P+fu+s.dep*189.59,cb=s.cedido?Math.max(0,x.cj-ab):0,I=s.cedido?r2(ir(ef+abo-Math.max(0,ab-x.cj),d)+ir(cb,0)):ir(rem-ab+abo,d);
+ const br=r2(rem+ga+s.alim+s.outras+abo),liq=r2(br-P-fu-I-ab-s.desc);
+ return{x,rem,br,P,fu,I,ab,abo,ga,liq,L:[['Vencimento básico',x.vb],['GAJ (140%)',x.gaj],['GAE (35%)',x.gae],['GAS (35%)',x.gas],['Títulos do AQ',x.aqp],['Certificações',x.aqc],['Treinamento',x.tr],['Anuênios',x.ats],['VPNI',x.vpni],['CJ/FC',x.cj],['GAACTA',ga],['Auxílio-alimentação',s.alim],['Outras verbas isentas',s.outras],['Abono de permanência',abo],['Bruto',br,'tot'],['PSS',-P],['Funpresp-Jud',-fu],['Imposto de renda',-I],['Abate-teto',-ab],['Outros descontos',-s.desc],['Líquido',liq,'liq']]}}
+function regras(s,i){const H=s.sexo=='H',y=COL[i][1],T=H?35:30,pt=H?Math.min(105,96+y-2019):Math.min(100,86+y-2019),fa=T+Math.max(0,T-s.tc19),q=n=>String(Math.round(n*10)/10).replace('.',',');
+ const R=(id,n,a)=>({id,n,req:a.map(([t,ok])=>({t,ok})),ok:a.every(z=>z[1])}),b=m=>[[`Serviço público: ${m} anos`,s.sp>=m],['No cargo: 5 anos',s.tcg>=5]];
+ return[R('p','Pontos (art. 4º)',[[`Idade: ${H?62:57} anos`,s.idade>=(H?62:57)],[`Contribuição: ${T} anos`,s.tc>=T],[`Idade + contribuição: ${pt} pontos (tem ${q(s.idade+s.tc)})`,s.idade+s.tc>=pt],...b(20)]),
+ R('d','Pedágio de 100% (art. 20)',[[`Idade: ${H?60:57} anos`,s.idade>=(H?60:57)],[`Contribuição com pedágio: ${q(fa)} anos`,s.tc>=fa-1e-9],...b(20)]),
+ R('g','Permanente (art. 10)',[[`Idade: ${H?65:62} anos`,s.idade>=(H?65:62)],['Contribuição: 25 anos',s.tc>=25],...b(10)])]}
+function apos(s,i,rg){const x=parc(s,i),f=fat(s,i),tR=r2(RGPS*f),H=s.sexo=='H';
+ const integ=s.ing==1&&(rg=='d'||rg=='p'&&s.idade>=(H?65:62)),pct=rg=='d'?1:.6+.02*Math.max(0,Math.floor(s.tc+1e-9)-20);
+ const sup=!s.media,med=r2(s.media||x.perm*.85);let prov,como;
+ if(integ){prov=x.perm;como='Integralidade, com paridade nos reajustes da carreira'}
+ else{const m=s.ing==3?Math.min(med,tR):med;prov=r2(Math.max(1621,m*pct));if(s.ing==3)prov=Math.min(prov,tR);como=`${Math.round(pct*100)}% da média${s.ing==3?', limitada ao teto do RGPS':''}${sup?' suposta':''}, reajuste pelo RGPS`}
+ const be=s.ing==3?s.be:0,rf=s.ing==3?s.rf:0,ab=r2(Math.max(0,prov+be-s.teto)),pb=Math.max(0,prov-ab),P=pb>tR?pss(pb,f,true):0;
+ const ise=s.idade>=65?1903.98:0,I=s.mol?0:ir(prov+be+rf-ab-ise,P+s.dep*189.59),br=r2(prov+be+rf),liq=r2(br-P-I-ab-s.desc);
+ const a=integ?[['Vencimento básico',x.vb],['GAJ (140%)',x.gaj],['GAE (35%)',x.gae],['GAS (35%)',s.gasp?x.gas:0],['Títulos do AQ',x.aqp],['Anuênios',x.ats],['VPNI',x.vpni]]:[['Provento pela média',prov]];
+ return{integ,sup:!integ&&sup,como,prov,br,P,I,ab,liq,L:[...a,['Benefício especial',be],['Renda da Funpresp-Jud',rf],['Bruto',br,'tot'],['PSS',-P],['Imposto de renda',-I],['Abate-teto',-ab],['Outros descontos',-s.desc],['Líquido',liq,'liq']]}}
+</script>
+<script>
+{const $=i=>document.getElementById(i),KEY='sim-pju-v1',m=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}),v=x=>(x<0?'−':'')+m.format(Math.abs(x)),R=x=>'R$ '+v(x);
+$('padrao').innerHTML=Array.from({length:13},(_,k)=>{const n=13-k;return`<option value="${k}">${n>10?'C':n>5?'B':'A'}-${n}</option>`}).join('');
+const DEF={cargo:'A',padrao:'0',cj:'',gaacta:'0',grat:'',seg:false,cedido:false,strito:'0',esp:'1',grad:'0',cert:'0',trein:'1',ats:'0',vpni:'0',alim:'1.860,51',outras:'0',dep:'0',desc:'0',abono:false,ing:'1',sexo:'M',idade:'62',tc:'33',tc19:'27',sp:'28',tcg:'20',media:'',fun:'8,5',be:'0',rf:'0',mol:false,teto:'46.366,19',corr:'0',baseal:false,gasp:false,_i:1,_r:'p',_t:'A'};
+let S={...DEF};
+const TXT=['cargo','cj','gaacta','grat','sexo'],num=t=>{t=String(t).trim().replace(/[^\d.,-]/g,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');return Math.max(0,parseFloat(t)||0)};
+const dados=()=>{const o={};for(const k in DEF)if(k[0]!='_')o[k]=typeof DEF[k]=='boolean'?S[k]:TXT.includes(k)?S[k]:num(S[k]);o.dep=Math.floor(o.dep);return o};
+const por=()=>{for(const k in DEF)if(k[0]!='_'){const e=$(k);e.type=='checkbox'?e.checked=S[k]:e.value=S[k]}};
+const linhas=(A,P)=>{const n=[];for(const l of[A,P])l.forEach(([k],j)=>{if(!n.includes(k)){const ant=l.slice(0,j).reverse().find(z=>n.includes(z[0]));n.splice(ant?n.indexOf(ant[0])+1:Math.max(0,n.indexOf('Bruto')),0,k)}});return n};
+let memo='';
+function tela(){const s=dados(),i=S._i,A=COL.map((_,k)=>ativo(s,k)),P=COL.map((_,k)=>apos(s,k,S._r)),a=A[i],p=P[i],rg=regras(s,i),sel=rg.find(x=>x.id==S._r);
+ $('datas').innerHTML=COL.map((c,k)=>`<button type="button" data-i="${k}" aria-pressed="${k==i}">${c[0]}</button>`).join('');
+ $('kA').textContent=R(a.liq);$('kP').textContent=R(p.liq);$('kR').textContent=a.liq>0?m.format(p.liq/a.liq*100).replace(/,(\d)\d$/,',$1')+'%':'n/d';
+ $('rt').textContent='Demonstrativo de '+COL[i][0].toLowerCase();$('rs').textContent=p.como+'.';
+ const g=(L,k)=>L.find(z=>z[0]==k),ks=linhas(a.L,p.L).filter(k=>k=='Líquido'||k=='Bruto'||(g(a.L,k)||[])[1]||(g(p.L,k)||[])[1]);
+ const c=z=>`<td${z&&z[1]<0?' class="neg"':''}>${z&&z[1]?v(z[1]):'–'}</td>`;
+ $('dem').innerHTML='<thead><tr><th>R$ por mês</th><th>Ativa</th><th>Aposentadoria</th></tr></thead><tbody>'+ks.map(k=>`<tr class="${(g(a.L,k)||g(p.L,k))[2]||''}"><td>${k}</td>${c(g(a.L,k))}${c(g(p.L,k))}</tr>`).join('')+'</tbody>';
+ const w=[];if(!sel.ok)w.push(`Os requisitos da regra ${sel.n} não estão cumpridos. O provento é apenas hipotético.`);
+ if(p.sup)w.push('A média das contribuições é suposta em 85% da remuneração permanente. Informe a média real para um resultado útil.');
+ if(i>1)w.push('Esta coluna depende da promulgação dos dispositivos restabelecidos com a rejeição do Veto nº 45/2025.');
+ if(a.ab||p.ab)w.push('Há abate-teto nesta simulação.');
+ if(s.grat=='GAE'&&(s.cargo!='A'||s.cj))w.push('A GAE foi zerada: é exclusiva de analista oficial de justiça e não se acumula com CJ/FC.');
+ if(s.grat=='GAS'&&!a.x.gas)w.push('A GAS foi zerada: exige cargo de polícia judicial e, com CJ/FC, atuação em unidade de segurança.');
+ if(s.gaacta!='0'&&s.cj[0]!='C')w.push('A GAACTA foi zerada: depende de CJ-1 a CJ-4.');
+ if(s.gaacta!='0'&&i==0)w.push('A GAACTA só aparece a partir da coluna de jul/2026.');
+ if(s.strito&&(s.esp||s.grad||s.cert))w.push('O mestrado ou doutorado absorveu os títulos e certificações menores.');
+ if(s.cedido&&s.cj){const j=ativo({...s,cedido:false},i).I-a.I;if(j>0)w.push(`Com duas fontes, a retenção mensal de IR fica ${R(j)} abaixo do cálculo conjunto. A diferença tende a aparecer no ajuste anual.`)}
+ $('avisos').innerHTML=w.map(x=>`<li>${x}</li>`).join('');
+ $('regras').innerHTML=rg.map(x=>{const z=apos(s,i,x.id);return`<button type="button" class="card" data-r="${x.id}" aria-pressed="${x.id==S._r}"><strong>${x.n}</strong><em class="${x.ok?'s':'n'}">${x.ok?'Requisitos cumpridos':'Requisitos pendentes'}</em>${x.req.map(q=>`<span class="${q.ok?'s':'n'}">${q.ok?'✓':'✗'} ${q.t}</span>`).join('')}<span>${z.como}</span><span class="v">${R(z.liq)}</span><small>líquido estimado</small></button>`}).join('');
+ const mx=Math.max(1,...A.map(z=>z.liq),...P.map(z=>z.liq));
+ $('barras').innerHTML=COL.map((c,k)=>`<div class="bar"><b>${c[0]}</b>${[['a',A[k].liq,'ativa'],['p',P[k].liq,'aposent.']].map(([t,x,n])=>`<div><i class="i${t}" style="width:calc((100% - 165px)*${Math.max(0,x/mx).toFixed(4)})"></i>${v(x)} ${n}</div>`).join('')}</div>`).join('');
+ $('tA').setAttribute('aria-pressed',S._t=='A');$('tP').setAttribute('aria-pressed',S._t=='P');
+ const M=S._t=='A'?A:P,li=M[0].L.map((l,k)=>[l[0],l[2]||'',M.map(z=>z.L[k][1])]).filter(l=>l[1]||l[2].some(Boolean));
+ $('mem').innerHTML='<thead><tr><th>R$ por mês</th>'+COL.map(c=>`<th>${c[0]}</th>`).join('')+'</tr></thead><tbody>'+li.map(l=>`<tr class="${l[1]}"><td>${l[0]}</td>${l[2].map(x=>`<td${x<0?' class="neg"':''}>${x?v(x):'–'}</td>`).join('')}</tr>`).join('')+'</tbody>';
+ memo=[['Rubrica',...COL.map(c=>c[0])],...li.map(l=>[l[0],...l[2].map(x=>x.toFixed(2).replace('.',','))])].map(l=>l.join('\t')).join('\n');
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.claude?.hot?.snapshot?.(()=>S)}
+const ler=e=>{const t=e.target;if(t.id in DEF){S[t.id]=t.type=='checkbox'?t.checked:t.value;tela()}};
+$('f').addEventListener('input',ler);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i){S._i=+b.dataset.i;tela();document.querySelector(`[data-i="${S._i}"]`).focus()}else if(b.dataset.r){S._r=b.dataset.r;tela();document.querySelector(`[data-r="${S._r}"]`).focus()}else if(b.id=='tA'||b.id=='tP'){S._t=b.id[1];tela()}else if(b.id=='reset'){S={...DEF};por();tela()}else if(b.id=='copia'){const o=t=>{b.textContent=t;setTimeout(()=>b.textContent='Copiar tabela',2000)};try{navigator.clipboard.writeText(memo).then(()=>o('Copiada'),()=>o('Não foi possível copiar'))}catch(x){o('Não foi possível copiar')}}});
+const ini=d=>{let g=d&&d.cargo?d:null;if(!g)try{g=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(g)for(const k in DEF)if(typeof g[k]==typeof DEF[k])S[k]=g[k];if(![0,1,2,3].includes(S._i))S._i=1;por();tela()};
+window.claude?.hot?.ready?window.claude.hot.ready(ini):ini(window.claude?.hot?.data)}
+</script></body></html>
