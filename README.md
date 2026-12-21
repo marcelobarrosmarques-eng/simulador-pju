@@ -97,7 +97,7 @@ Trechos que mudam com a legislação:
 
 ## Privacidade
 
-Os dados digitados são processados e guardados apenas no navegador do visitante. A página carrega fontes do Google Fonts, que recebe os dados técnicos comuns a qualquer acesso, como o endereço IP. Não publique contracheques nem outros documentos pessoais no repositório.
+Os dados digitados são processados e guardados apenas no navegador do visitante. Os acessos são contados pelo [GoatCounter](https://www.goatcounter.com/) (conta `simulador-pju`), sem cookies; o painel fica em https://simulador-pju.goatcounter.com. A contagem só é ativada no endereço do GitHub Pages. A página carrega fontes do Google Fonts, que recebe os dados técnicos comuns a qualquer acesso, como o endereço IP. Não publique contracheques nem outros documentos pessoais no repositório.
 
 ## Base legal
 

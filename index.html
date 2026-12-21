@@ -108,7 +108,7 @@ label select,label input:not([type=checkbox]){width:100%;border:1px solid #7d8aa
 </style>
 <section class="band"><div class="in"><h2>Evolução do líquido até 2028</h2><div id="barras"></div>
 <div class="tabs"><button type="button" id="tA">Memória: ativa</button><button type="button" id="tP">Memória: aposentadoria</button><button type="button" id="copia">Copiar tabela</button></div><div class="scroll"><table id="mem"></table></div></div></section>
-<style>.leis{columns:2 360px;column-gap:40px;padding-left:20px}.leis li{break-inside:avoid;margin-bottom:10px}footer{background:var(--navy);color:#fff}footer p{margin:0}</style>
+<style>.leis{columns:2 360px;column-gap:40px;padding-left:20px}.leis li{break-inside:avoid;margin-bottom:10px}footer{background:var(--navy);color:#fff}footer p{margin:0}.vis{margin-top:10px!important;color:#dbe3f3;font-size:15px}</style>
 <section class="band alt"><div class="in"><h2>Base legal e limites</h2><ul class="leis">
 <li><a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11416.htm">Lei nº 11.416/2006</a>: GAJ de 140%, GAE e GAS de 35%, opção pelo cargo efetivo com 65% da CJ. GAE e GAS não se acumulam com CJ/FC, salvo a GAS em unidade de segurança.</li>
 <li><a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15292.htm">Lei nº 15.292/2025</a>: adicional de qualificação em VR, equivalente a 6,5% da CJ-1. Mestrado e doutorado absorvem os títulos menores; especialização, graduação e certificação somam até 2 VR; o treinamento é acumulável.</li>
@@ -124,9 +124,10 @@ label select,label input:not([type=checkbox]){width:100%;border:1px solid #7d8aa
 <li>A natureza previdenciária da GAS é hipótese do usuário. Os títulos devem ser anteriores à inatividade.</li>
 <li>Benefício especial: sem contribuição previdenciária, com IR. A renda da Funpresp-Jud é somada ao provento para estimar o IR, embora a retenção seja separada.</li>
 <li>O teto incide sobre a soma das parcelas remuneratórias, sem GAACTA, auxílios e abono.</li>
+<li>Os acessos são contados pelo <a href="https://www.goatcounter.com/">GoatCounter</a>, sem cookies e sem identificar o visitante. O serviço recebe os dados técnicos da visita, como endereço IP, navegador e página de origem.</li>
 <li>Não calcula 13º, férias, pensão, aposentadoria por incapacidade, regras especiais, pedágio de 50% do INSS (art. 17 da EC nº 103/2019) nem acúmulo de aposentadoria com cargo em comissão.</li>
 </ul></div></section></main>
-<footer class="band"><div class="in"><p>Estimativa para fins informativos. Não substitui os cálculos oficiais do órgão pagador, a contagem oficial de tempo nem a análise da área de pessoal. Parâmetros conferidos em 20/12/2026.</p></div></footer>
+<footer class="band"><div class="in"><p>Estimativa para fins informativos. Não substitui os cálculos oficiais do órgão pagador, a contagem oficial de tempo nem a análise da área de pessoal. Parâmetros conferidos em 20/12/2026.</p><p class="vis" id="vis" hidden></p></div></footer>
 <script id="core">
 const TAB={"A":[[9292.14,9021.5,8758.73,8503.62,8255.95,7810.73,7583.23,7362.37,7147.92,6939.75,6565.5,6374.26,6188.61],[10035.51,9743.22,9459.43,9183.91,8916.43,8435.59,8189.89,7951.36,7719.75,7494.93,7090.74,6884.2,6683.7],[10838.35,10522.68,10216.18,9918.62,9629.74,9110.44,8845.08,8587.47,8337.33,8094.52,7658.0,7434.94,7218.39],[11705.42,11364.49,11033.48,10712.11,10400.12,9839.27,9552.69,9274.47,9004.32,8742.09,8270.64,8029.73,7795.87]],"T":[[5663.47,5498.51,5338.36,5182.88,5031.9,4760.56,4621.9,4487.29,4356.59,4229.69,4001.6,3885.06,3771.88],[6116.55,5938.39,5765.43,5597.51,5434.45,5141.4,4991.65,4846.27,4705.12,4568.07,4321.73,4195.86,4073.63],[6605.87,6413.46,6226.66,6045.31,5869.21,5552.72,5390.98,5233.98,5081.53,4933.51,4667.47,4531.53,4399.52],[7134.34,6926.54,6724.8,6528.94,6338.74,5996.93,5822.26,5652.69,5488.05,5328.19,5040.86,4894.06,4751.48]],"X":[[3354.11,3209.7,3071.48,2939.22,2812.64,2660.96,2546.38,2436.73,2331.8,2231.38,2111.05,2020.14,1933.15],[3622.44,3466.48,3317.2,3174.36,3037.65,2873.84,2750.09,2631.67,2518.34,2409.89,2279.93,2181.75,2087.8],[3912.23,3743.79,3582.57,3428.31,3280.66,3103.74,2970.1,2842.2,2719.81,2602.68,2462.33,2356.29,2254.83],[4225.21,4043.3,3869.18,3702.57,3543.12,3352.04,3207.71,3069.58,2937.4,2810.9,2659.32,2544.79,2435.21]],"CJ":[[17419.38,15430.68,13573.81,10990.74],[18812.93,16665.13,14659.71,11870.0],[20317.96,17998.35,15832.49,12819.6],[21943.4,19438.21,17099.09,13845.17]],"FC":[[3663.71,2662.06,2313.27,1644.51,1413.14,1215.34],[3956.81,2875.02,2498.33,1776.07,1526.19,1312.57],[4273.35,3105.03,2698.2,1918.16,1648.29,1417.57],[4615.22,3353.43,2914.05,2071.61,1780.15,1530.98]]};
 const COL=[['Jan/2026',2026],['Jul/2026',2026],['Jul/2027',2027],['Jul/2028',2028]];
@@ -222,4 +223,13 @@ $('f').addEventListener('input',ler);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i){S._i=+b.dataset.i;tela();document.querySelector(`[data-i="${S._i}"]`).focus()}else if(b.dataset.r){S._r=b.dataset.r;tela();document.querySelector(`[data-r="${S._r}"]`).focus()}else if(b.id=='tA'||b.id=='tP'){S._t=b.id[1];tela()}else if(b.id=='reset'){S={...DEF};por();tela()}else if(b.id=='copia'){const o=t=>{b.textContent=t;setTimeout(()=>b.textContent='Copiar tabela',2000)};try{navigator.clipboard.writeText(memo).then(()=>o('Copiada'),()=>o('Não foi possível copiar'))}catch(x){o('Não foi possível copiar')}}});
 const ini=d=>{let g=d&&d.cargo?d:null;if(!g)try{g=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(g)for(const k in DEF)if(typeof g[k]==typeof DEF[k])S[k]=g[k];if(![0,1,2,3].includes(S._i))S._i=1;por();tela()};
 window.claude?.hot?.ready?window.claude.hot.ready(ini):ini(window.claude?.hot?.data)}
+</script>
+<script>
+{const G='https://simulador-pju.goatcounter.com';
+ if(location.hostname=='marcelobarrosmarques-eng.github.io'){
+  window.goatcounter={path:location.pathname};
+  const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter=G+'/count';document.body.append(s);
+  fetch(G+'/counter/'+encodeURIComponent(location.pathname)+'.json').then(x=>x.ok?x.json():{count:'0'}).then(d=>{
+   const n=(+String(d.count).replace(/\D/g,''))+1,e=document.getElementById('vis');
+   e.textContent='Acessos desde 21/12/2026: '+n.toLocaleString('pt-BR');e.hidden=false}).catch(()=>{})}}
 </script></body></html>
