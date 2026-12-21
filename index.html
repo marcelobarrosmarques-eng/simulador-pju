@@ -227,9 +227,9 @@ window.claude?.hot?.ready?window.claude.hot.ready(ini):ini(window.claude?.hot?.d
 <script>
 {const G='https://simulador-pju.goatcounter.com';
  if(location.hostname=='marcelobarrosmarques-eng.github.io'){
-  window.goatcounter={path:location.pathname};
+  const P=location.pathname.replace(/\/+$/,'')||'/';window.goatcounter={path:P};
   const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter=G+'/count';document.body.append(s);
-  fetch(G+'/counter/'+encodeURIComponent(location.pathname)+'.json').then(x=>x.ok?x.json():{count:'0'}).then(d=>{
-   const n=(+String(d.count).replace(/\D/g,''))+1,e=document.getElementById('vis');
-   e.textContent='Acessos desde 21/12/2026: '+n.toLocaleString('pt-BR');e.hidden=false}).catch(()=>{})}}
+  fetch(G+'/counter/'+encodeURIComponent(P)+'.json').then(x=>x.ok?x.json():{count:'0'}).then(d=>{
+   const n=+String(d.count).replace(/\D/g,''),e=document.getElementById('vis');
+   if(n>0){e.textContent='Acessos desde 21/12/2026: '+n.toLocaleString('pt-BR')+' (atualizado a cada poucas horas)';e.hidden=false}}).catch(()=>{})}}
 </script></body></html>
