@@ -76,7 +76,7 @@ Trechos que mudam com a legislação:
 | Dedução por dependente no IR | `189.59`, nas funções `ativo`, `ativoC`, `apos` e `aposC` |
 | Parcela isenta a partir dos 65 anos | `1903.98`, nas funções `apos` e `aposC` |
 | Salário mínimo, piso do provento | `1621`, nas funções `apos` e `aposC` |
-| Auxílio-alimentação e teto constitucional iniciais | `const DEF`, campos `alim` e `teto` |
+| Auxílio-alimentação, assistência pré-escolar e teto constitucional iniciais | `const DEF`, campos `alim`, `vpre` e `teto` |
 | Situação do Veto nº 45/2025 | Seção "Base legal e limites" e aviso que começa com "Esta coluna depende" |
 | Data de conferência dos parâmetros | Rodapé |
 
@@ -108,5 +108,6 @@ Os dados digitados são processados e guardados apenas no navegador do visitante
 - Emenda Constitucional nº 103/2019
 - Lei nº 15.270/2025
 - Portaria Interministerial MPS/MF nº 13/2026
+- Portaria Conjunta nº 1/2026 (auxílio-alimentação e assistência pré-escolar do PJU)
 
 Parâmetros conferidos em 20/12/2026.

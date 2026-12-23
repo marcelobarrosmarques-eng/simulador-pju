@@ -69,6 +69,9 @@ label select,label input:not([type=checkbox]){width:100%;border:1px solid #7d8aa
 <label data-v="E"><span>Anuênios (%)</span><input id="ats" inputmode="decimal"></label>
 <label data-v="E"><span>VPNI, quintos e décimos (R$)</span><input id="vpni" inputmode="decimal"></label>
 <label><span>Auxílio-alimentação (R$)</span><input id="alim" inputmode="decimal"></label>
+<label><span>Dependentes de até 5 anos (assistência pré-escolar)</span><input id="pre" inputmode="numeric"></label>
+<label><span>Assistência pré-escolar por dependente (R$)</span><input id="vpre" inputmode="decimal"></label>
+<label><span>Cota-parte do servidor na assistência pré-escolar (%)</span><input id="cota" inputmode="decimal"></label>
 <label><span>Outras verbas isentas (R$)</span><input id="outras" inputmode="decimal"></label>
 <label><span>Dependentes para o IR</span><input id="dep" inputmode="numeric"></label>
 <label><span>Saúde, associações e outros descontos (R$)</span><input id="desc" inputmode="decimal"></label>
@@ -124,6 +127,7 @@ label select,label input:not([type=checkbox]){width:100%;border:1px solid #7d8aa
 <li>A natureza previdenciária da GAS é hipótese do usuário. Os títulos devem ser anteriores à inatividade.</li>
 <li>Benefício especial: sem contribuição previdenciária, com IR. A renda da Funpresp-Jud é somada ao provento para estimar o IR, embora a retenção seja separada.</li>
 <li>O teto incide sobre a soma das parcelas remuneratórias, sem GAACTA, auxílios e abono.</li>
+<li>Assistência pré-escolar: R$ 1.288,47 por dependente de até 5 anos (<a href="https://www.tse.jus.br/legislacao/compilada/prtc/2026/portaria-conjunta-no-1-de-3-de-fevereiro-de-2026">Portaria Conjunta nº 1/2026</a>), sem IR e PSS, por ser verba indenizatória. A cota-parte depende do órgão: o CJF deixou de cobrá-la em 2016, e outros órgãos podem mantê-la. Não é paga na aposentadoria.</li>
 <li>Os acessos são contados pelo <a href="https://www.goatcounter.com/">GoatCounter</a>, sem cookies e sem identificar o visitante. O serviço recebe os dados técnicos da visita, como endereço IP, navegador e página de origem.</li>
 <li>Não calcula 13º, férias, pensão, aposentadoria por incapacidade, regras especiais, pedágio de 50% do INSS (art. 17 da EC nº 103/2019) nem acúmulo de aposentadoria com cargo em comissão.</li>
 </ul></div></section></main>
@@ -149,17 +153,18 @@ function parc(s,i){const vb=TAB[s.cargo][i][s.padrao],vr=r2(TAB.CJ[i][3]*.065),c
  x.tr=r2(vr*.2*s.trein);x.ats=r2(vb*s.ats/100);x.vpni=s.vpni;
  x.perm=r2(vb+x.gaj+x.gae+(s.gasp?x.gas:0)+x.aqp+x.ats+x.vpni);return x}
 function inss(b,f){const x=[[1621,.075,0],[2902.84,.09,24.32],[4354.27,.12,111.40],[RGPS,.14,198.49]],c=Math.min(b,r2(RGPS*f)),z=x.find(q=>c<=r2(q[0]*f));return r2(c*z[1]-z[2]*f)}
+function pre(s){const v=r2(Math.floor(s.pre)*s.vpre);return[v,r2(v*Math.min(100,s.cota)/100)]}
 function ativoC(s,i){const f=fat(s,i),cj=TAB.CJ[i][+s.cj[2]],ab=r2(Math.max(0,cj-s.teto)),P=inss(cj,f),I=ir(cj-ab,P+s.dep*189.59);
- const pc=s.gaacta=='S'?[22.5,20,17,15][+s.cj[2]]:+s.gaacta,ga=i>0?r2((cj+(s.baseal?s.alim:0))*pc/100):0,br=r2(cj+ga+s.alim+s.outras),liq=r2(br-P-I-ab-s.desc);
- return{x:{perm:0,gas:0,cj},rem:cj,br,P,fu:0,I,ab,abo:0,ga,liq,L:[['CJ (valor integral)',cj],['GAACTA',ga],['Auxílio-alimentação',s.alim],['Outras verbas isentas',s.outras],['Bruto',br,'tot'],['INSS',-P],['Imposto de renda',-I],['Abate-teto',-ab],['Outros descontos',-s.desc],['Líquido',liq,'liq']]}}
+ const pc=s.gaacta=='S'?[22.5,20,17,15][+s.cj[2]]:+s.gaacta,ga=i>0?r2((cj+(s.baseal?s.alim:0))*pc/100):0,[pe,cp]=pre(s),br=r2(cj+ga+s.alim+pe+s.outras),liq=r2(br-P-I-ab-cp-s.desc);
+ return{x:{perm:0,gas:0,cj},rem:cj,br,P,fu:0,I,ab,abo:0,ga,liq,L:[['CJ (valor integral)',cj],['GAACTA',ga],['Auxílio-alimentação',s.alim],['Assistência pré-escolar',pe],['Outras verbas isentas',s.outras],['Bruto',br,'tot'],['INSS',-P],['Imposto de renda',-I],['Abate-teto',-ab],['Cota-parte pré-escolar',-cp],['Outros descontos',-s.desc],['Líquido',liq,'liq']]}}
 function ativo(s,i){if(s.vinc=='C')return ativoC(s,i);const x=parc(s,i),f=fat(s,i),tR=r2(RGPS*f),cap=s.ing==3?Math.min(x.perm,tR):x.perm;
  const ef=r2(x.perm+(s.gasp?0:x.gas)+x.aqc+x.tr),rem=r2(ef+x.cj),ab=r2(Math.max(0,rem-s.teto)),P=pss(cap,f);
  const fu=s.ing==3?r2(Math.max(0,x.perm-tR)*s.fun/100):0,abo=s.abono?P:0;
  const pc=s.gaacta=='S'?[22.5,20,17,15][+s.cj[2]]:+s.gaacta;
  const ga=i>0&&s.cj[0]=='C'?r2((rem+(s.baseal?s.alim:0))*pc/100):0;
  const d=P+fu+s.dep*189.59,cb=s.cedido?Math.max(0,x.cj-ab):0,I=s.cedido?r2(ir(ef+abo-Math.max(0,ab-x.cj),d)+ir(cb,0)):ir(rem-ab+abo,d);
- const br=r2(rem+ga+s.alim+s.outras+abo),liq=r2(br-P-fu-I-ab-s.desc);
- return{x,rem,br,P,fu,I,ab,abo,ga,liq,L:[['Vencimento básico',x.vb],['GAJ (140%)',x.gaj],['GAE (35%)',x.gae],['GAS (35%)',x.gas],['Títulos do AQ',x.aqp],['Certificações',x.aqc],['Treinamento',x.tr],['Anuênios',x.ats],['VPNI',x.vpni],['CJ/FC',x.cj],['GAACTA',ga],['Auxílio-alimentação',s.alim],['Outras verbas isentas',s.outras],['Abono de permanência',abo],['Bruto',br,'tot'],['PSS',-P],['Funpresp-Jud',-fu],['Imposto de renda',-I],['Abate-teto',-ab],['Outros descontos',-s.desc],['Líquido',liq,'liq']]}}
+ const [pe,cp]=pre(s),br=r2(rem+ga+s.alim+pe+s.outras+abo),liq=r2(br-P-fu-I-ab-cp-s.desc);
+ return{x,rem,br,P,fu,I,ab,abo,ga,liq,L:[['Vencimento básico',x.vb],['GAJ (140%)',x.gaj],['GAE (35%)',x.gae],['GAS (35%)',x.gas],['Títulos do AQ',x.aqp],['Certificações',x.aqc],['Treinamento',x.tr],['Anuênios',x.ats],['VPNI',x.vpni],['CJ/FC',x.cj],['GAACTA',ga],['Auxílio-alimentação',s.alim],['Assistência pré-escolar',pe],['Outras verbas isentas',s.outras],['Abono de permanência',abo],['Bruto',br,'tot'],['PSS',-P],['Funpresp-Jud',-fu],['Imposto de renda',-I],['Abate-teto',-ab],['Cota-parte pré-escolar',-cp],['Outros descontos',-s.desc],['Líquido',liq,'liq']]}}
 function regras(s,i){const H=s.sexo=='H',y=COL[i][1],T=H?35:30,pt=H?Math.min(105,96+y-2019):Math.min(100,86+y-2019),fa=T+Math.max(0,T-s.tc19),q=n=>String(Math.round(n*10)/10).replace('.',',');
  const R=(id,n,a)=>({id,n,req:a.map(([t,ok])=>({t,ok})),ok:a.every(z=>z[1])}),b=m=>[[`Serviço público: ${m} anos`,s.sp>=m],['No cargo: 5 anos',s.tcg>=5]];
  if(s.vinc=='C'){const ida=['g',s.fil=='d'?'Idade (art. 19)':'Idade (art. 18)',[[`Idade: ${H?65:62} anos`,s.idade>=(H?65:62)],[`Contribuição: ${s.fil=='d'&&H?20:15} anos`,s.tc>=(s.fil=='d'&&H?20:15)]]];if(s.fil=='d')return[R(...ida)];
@@ -184,10 +189,10 @@ function apos(s,i,rg){if(s.vinc=='C')return aposC(s,i,rg);const x=parc(s,i),f=fa
 <script>
 {const $=i=>document.getElementById(i),KEY='sim-pju-v1',m=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}),v=x=>(x<0?'−':'')+m.format(Math.abs(x)),R=x=>'R$ '+v(x);
 $('padrao').innerHTML=Array.from({length:13},(_,k)=>{const n=13-k;return`<option value="${k}">${n>10?'C':n>5?'B':'A'}-${n}</option>`}).join('');
-const DEF={vinc:'E',fil:'a',cargo:'A',padrao:'0',cj:'',gaacta:'0',grat:'',seg:false,cedido:false,strito:'0',esp:'1',grad:'0',cert:'0',trein:'1',ats:'0',vpni:'0',alim:'1.860,51',outras:'0',dep:'0',desc:'0',abono:false,ing:'1',sexo:'M',idade:'62',tc:'33',tc19:'27',sp:'28',tcg:'20',media:'',fun:'8,5',be:'0',rf:'0',mol:false,teto:'46.366,19',corr:'0',baseal:false,gasp:false,_i:1,_r:'p',_t:'A'};
+const DEF={vinc:'E',fil:'a',cargo:'A',padrao:'0',cj:'',gaacta:'0',grat:'',seg:false,cedido:false,strito:'0',esp:'1',grad:'0',cert:'0',trein:'1',ats:'0',vpni:'0',alim:'1.860,51',pre:'0',vpre:'1.288,47',cota:'0',outras:'0',dep:'0',desc:'0',abono:false,ing:'1',sexo:'M',idade:'62',tc:'33',tc19:'27',sp:'28',tcg:'20',media:'',fun:'8,5',be:'0',rf:'0',mol:false,teto:'46.366,19',corr:'0',baseal:false,gasp:false,_i:1,_r:'p',_t:'A'};
 let S={...DEF};
 const TXT=['vinc','fil','cargo','cj','gaacta','grat','sexo'],num=t=>{t=String(t).trim().replace(/[^\d.,-]/g,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');return Math.max(0,parseFloat(t)||0)};
-const dados=()=>{const o={};for(const k in DEF)if(k[0]!='_')o[k]=typeof DEF[k]=='boolean'?S[k]:TXT.includes(k)?S[k]:num(S[k]);o.dep=Math.floor(o.dep);return o};
+const dados=()=>{const o={};for(const k in DEF)if(k[0]!='_')o[k]=typeof DEF[k]=='boolean'?S[k]:TXT.includes(k)?S[k]:num(S[k]);o.dep=Math.floor(o.dep);o.pre=Math.floor(o.pre);return o};
 const por=()=>{for(const k in DEF)if(k[0]!='_'){const e=$(k);e.type=='checkbox'?e.checked=S[k]:e.value=S[k]}};
 const linhas=(A,P)=>{const n=[];for(const l of[A,P])l.forEach(([k],j)=>{if(!n.includes(k)){const ant=l.slice(0,j).reverse().find(z=>n.includes(z[0]));n.splice(ant?n.indexOf(ant[0])+1:Math.max(0,n.indexOf('Bruto')),0,k)}});return n};
 const vis=()=>{const c=S.vinc=='C';document.querySelectorAll('[data-v]').forEach(e=>e.hidden=e.dataset.v!=S.vinc);for(const o of $('cj').options)o.hidden=o.disabled=c&&o.value[0]!='C'||false;$('lcj').textContent=c?'Cargo em comissão':'CJ ou FC';if(c&&S.cj.slice(0,2)!='CJ'){S.cj='CJ3';$('cj').value='CJ3'}};
